@@ -1,12 +1,22 @@
 #include "Renderer.h"
 #include "Framebuffer.h"
-#include <cstdlib>
+#include "Camera.h"
+#include "Ray.h"
+
+constexpr int WIDTH = 800;
+constexpr int HEIGHT = 600;
+constexpr float ASPECT = static_cast<float>(WIDTH) / HEIGHT;
+constexpr glm::vec3 White = glm::vec3(1.0f, 1.0f, 1.0f);
+constexpr glm::vec3 SkyBlue = glm::vec3(0.5f, 0.7f, 1.0f);
+
+glm::vec3 RayColor(const Ray& ray)
+{
+    float t = (ray.m_direction.y + 1) * 0.5;
+    return glm::mix(White, SkyBlue, t);
+}
 
 int main(int argc, char* argv[])
 {
-    constexpr int WIDTH = 800;
-    constexpr int HEIGHT = 600;
-
     Renderer renderer;
 
     if (!renderer.Initialize("Path Tracer", WIDTH, HEIGHT))
@@ -16,6 +26,7 @@ int main(int argc, char* argv[])
     }
 
     Framebuffer framebuffer(renderer.GetRenderer(), WIDTH, HEIGHT);
+    Camera cam = Camera(ASPECT);
 
     bool quit = false;
     SDL_Event event;
@@ -41,13 +52,15 @@ int main(int argc, char* argv[])
 
         framebuffer.Clear();
 
-        for (int i = 0; i < 300; i++)
+        for (int y = 0; y < HEIGHT; y++)
         {
-            framebuffer.SetPixel(
-                std::rand() % WIDTH,
-                std::rand() % HEIGHT,
-                glm::vec3(1.0f)
-            );
+            for (int x = 0; x < WIDTH; x++)
+            {
+                glm::vec2 uv = glm::vec2((x + 0.5f) / WIDTH, 1 - ((y + 0.5f) / HEIGHT));
+                Ray ray = cam.GetRay(uv);
+                glm::vec3 color = RayColor(ray);
+                framebuffer.SetPixel(x, y, color);
+            }
         }
 
         framebuffer.Update();

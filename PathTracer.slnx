@@ -3,5 +3,5 @@
     <Platform Name="x64" />
     <Platform Name="x86" />
   </Configurations>
-  <Project Path="PathTracer.vcxproj" />
+  <Project Path="PathTracer.vcxproj" Id="b979aba0-ce4c-4332-97a4-df272e77b5bc" />
 </Solution>
