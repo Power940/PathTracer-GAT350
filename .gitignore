@@ -367,6 +367,8 @@ FodyWeavers.xsd
 # 3d model files (.obj)
 !Build/Assets/**/*.obj
 
+Build/PathTracer.exe
+
 # third-party libraries: un-ignore build-style folder names inside ThirdParty
 !ThirdParty/**/[Bb]in/
 !ThirdParty/**/[Ll]ib/
