@@ -4,6 +4,8 @@
 #include "Ray.h"
 #include "Scene.h"
 #include "Sphere.h"
+#include "Plane.h"
+#include "Triangle.h"
 
 constexpr int WIDTH = 800;
 constexpr int HEIGHT = 600;
@@ -32,6 +34,7 @@ int main(int argc, char* argv[])
     scene.AddObject(std::make_unique<Sphere>(glm::vec3(-3, 0, -5), 0.7f, glm::vec3(1, 0, 1)));
     scene.AddObject(std::make_unique<Sphere>(glm::vec3(0, 5, -5), 0.6f, glm::vec3(1, 1, 0)));
     scene.AddObject(std::make_unique<Sphere>(glm::vec3(5, 5, -5), 0.8f, glm::vec3(1, 1, 1)));
+    scene.AddObject(std::make_unique<Plane>(glm::vec3(0, -5, 0), glm::vec3(0, 1, -0.2f), glm::vec3(0, 0, 0.5f)));
 
     bool quit = false;
     SDL_Event event;
