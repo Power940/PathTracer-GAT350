@@ -21,3 +21,11 @@ struct Ray
         return os;
     }
 };
+
+struct HitRecord
+{
+    glm::vec3 point;
+    glm::vec3  normal;
+    glm::vec3 color;
+    float t;
+};

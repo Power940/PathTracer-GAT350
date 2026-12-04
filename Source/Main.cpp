@@ -2,18 +2,13 @@
 #include "Framebuffer.h"
 #include "Camera.h"
 #include "Ray.h"
+#include "Scene.h"
+#include "Sphere.h"
 
 constexpr int WIDTH = 800;
 constexpr int HEIGHT = 600;
 constexpr float ASPECT = static_cast<float>(WIDTH) / HEIGHT;
-constexpr glm::vec3 White = glm::vec3(1.0f, 1.0f, 1.0f);
-constexpr glm::vec3 SkyBlue = glm::vec3(0.5f, 0.7f, 1.0f);
 
-glm::vec3 RayColor(const Ray& ray)
-{
-    float t = (ray.m_direction.y + 1) * 0.5;
-    return glm::mix(White, SkyBlue, t);
-}
 
 int main(int argc, char* argv[])
 {
@@ -27,6 +22,16 @@ int main(int argc, char* argv[])
 
     Framebuffer framebuffer(renderer.GetRenderer(), WIDTH, HEIGHT);
     Camera cam = Camera(ASPECT);
+    Scene scene = Scene();
+
+    scene.AddObject(std::make_unique<Sphere>(glm::vec3(0, 0, -5), 1.0f, glm::vec3(0, 0, 0)));
+    scene.AddObject(std::make_unique<Sphere>(glm::vec3(0, 1, -2), 0.1f, glm::vec3(0, 0, 1)));
+    scene.AddObject(std::make_unique<Sphere>(glm::vec3(4, 0, -6), 0.5f, glm::vec3(0, 1, 0)));
+    scene.AddObject(std::make_unique<Sphere>(glm::vec3(0, -3, -5), 2.0f, glm::vec3(0, 1, 1)));
+    scene.AddObject(std::make_unique<Sphere>(glm::vec3(1, 0, -2), 0.3f, glm::vec3(1, 0, 0)));
+    scene.AddObject(std::make_unique<Sphere>(glm::vec3(-3, 0, -5), 0.7f, glm::vec3(1, 0, 1)));
+    scene.AddObject(std::make_unique<Sphere>(glm::vec3(0, 5, -5), 0.6f, glm::vec3(1, 1, 0)));
+    scene.AddObject(std::make_unique<Sphere>(glm::vec3(5, 5, -5), 0.8f, glm::vec3(1, 1, 1)));
 
     bool quit = false;
     SDL_Event event;
@@ -52,16 +57,7 @@ int main(int argc, char* argv[])
 
         framebuffer.Clear();
 
-        for (int y = 0; y < HEIGHT; y++)
-        {
-            for (int x = 0; x < WIDTH; x++)
-            {
-                glm::vec2 uv = glm::vec2((x + 0.5f) / WIDTH, 1 - ((y + 0.5f) / HEIGHT));
-                Ray ray = cam.GetRay(uv);
-                glm::vec3 color = RayColor(ray);
-                framebuffer.SetPixel(x, y, color);
-            }
-        }
+        scene.Render(framebuffer, cam);
 
         framebuffer.Update();
 
