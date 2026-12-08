@@ -9,10 +9,11 @@ class Scene
 public:
 	Scene() = default;
 
-	void Render(class Framebuffer& framebuffer, class Camera& camera);
+	void Render(class Framebuffer& framebuffer, class Camera& camera, size_t numSamples = 1);
 	void AddObject(std::unique_ptr<Object> object);
 
 private:
+	glm::vec3 Trace(const Ray& ray);
 	glm::vec3 GetSkyColor(const struct Ray& ray) const;
 
 private:

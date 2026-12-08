@@ -2,9 +2,11 @@
 #include "Ray.h"
 #include "Camera.h"
 #include "Framebuffer.h"
+#include "Random.h"
 
-void Scene::Render(Framebuffer& framebuffer, Camera& camera)
+void Scene::Render(Framebuffer& framebuffer, Camera& camera, size_t numSamples)
 {
+    if (numSamples < 1) { return; }
     HitRecord record;
     bool hit;
     float closestT;
@@ -13,22 +15,22 @@ void Scene::Render(Framebuffer& framebuffer, Camera& camera)
     {
         for (int x = 0; x < framebuffer.GetWidth(); x++)
         {
-            glm::vec2 uv = glm::vec2((x + 0.5f) / framebuffer.GetWidth(), 1 - ((y + 0.5f) / framebuffer.GetHeight()));
-            Ray ray = camera.GetRay(uv);
+            glm::vec3 color = glm::vec3(0.0f);
 
-            closestT = 1000.0f;
-            hit = false;
-
-            for (auto& object : m_objects)
+            for (size_t i = 0; i < numSamples; i++)
             {
-                if (object->Hit(ray, 0.0f, closestT, record))
-                {
-                    closestT = record.t;
-                    hit = true;
-                }
+                glm::vec2 offset = glm::vec2(Random::GetFloat(), Random::GetFloat());
 
-                framebuffer.SetPixel(x, y, hit ? record.color : GetSkyColor(ray));
+                float u = (x + offset.x) / framebuffer.GetWidth();
+                float v = 1.0f - ((y + offset.y) / framebuffer.GetHeight());
+                Ray ray = camera.GetRay(glm::vec2(u, v));
+
+                color += Trace(ray);
             }
+
+            glm::vec3 pixelColor = glm::vec3(color.r / numSamples, color.g / numSamples, color.b / numSamples);
+
+            framebuffer.SetPixel(x, y, pixelColor);
         }
     }
 }
@@ -36,6 +38,23 @@ void Scene::Render(Framebuffer& framebuffer, Camera& camera)
 void Scene::AddObject(std::unique_ptr<Object> object)
 {
     m_objects.push_back(std::move(object));
+}
+
+glm::vec3 Scene::Trace(const Ray& ray)
+{
+    HitRecord record;
+    bool hit = false;
+    float closest = std::numeric_limits<float>::infinity();
+    for (auto& object : m_objects)
+    {
+        if (object->Hit(ray, 0.01f, closest, record))
+        {
+            closest = record.t;
+            hit = true;
+        }
+    }
+
+    return (hit) ? record.color : GetSkyColor(ray);
 }
 
 glm::vec3 Scene::GetSkyColor(const Ray& ray) const

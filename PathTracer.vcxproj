@@ -179,6 +179,7 @@
     <ClInclude Include="Source\Intersection.h" />
     <ClInclude Include="Source\Object.h" />
     <ClInclude Include="Source\Plane.h" />
+    <ClInclude Include="Source\Random.h" />
     <ClInclude Include="Source\Ray.h" />
     <ClInclude Include="Source\Renderer.h" />
     <ClInclude Include="Source\Scene.h" />

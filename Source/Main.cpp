@@ -5,7 +5,6 @@
 #include "Scene.h"
 #include "Sphere.h"
 #include "Plane.h"
-#include "Triangle.h"
 
 constexpr int WIDTH = 800;
 constexpr int HEIGHT = 600;
@@ -26,15 +25,10 @@ int main(int argc, char* argv[])
     Camera cam = Camera(ASPECT);
     Scene scene = Scene();
 
-    scene.AddObject(std::make_unique<Sphere>(glm::vec3(0, 0, -5), 1.0f, glm::vec3(0, 0, 0)));
-    scene.AddObject(std::make_unique<Sphere>(glm::vec3(0, 1, -2), 0.1f, glm::vec3(0, 0, 1)));
-    scene.AddObject(std::make_unique<Sphere>(glm::vec3(4, 0, -6), 0.5f, glm::vec3(0, 1, 0)));
-    scene.AddObject(std::make_unique<Sphere>(glm::vec3(0, -3, -5), 2.0f, glm::vec3(0, 1, 1)));
     scene.AddObject(std::make_unique<Sphere>(glm::vec3(1, 0, -2), 0.3f, glm::vec3(1, 0, 0)));
-    scene.AddObject(std::make_unique<Sphere>(glm::vec3(-3, 0, -5), 0.7f, glm::vec3(1, 0, 1)));
-    scene.AddObject(std::make_unique<Sphere>(glm::vec3(0, 5, -5), 0.6f, glm::vec3(1, 1, 0)));
-    scene.AddObject(std::make_unique<Sphere>(glm::vec3(5, 5, -5), 0.8f, glm::vec3(1, 1, 1)));
-    scene.AddObject(std::make_unique<Plane>(glm::vec3(0, -5, 0), glm::vec3(0, 1, -0.2f), glm::vec3(0, 0, 0.5f)));
+    scene.AddObject(std::make_unique<Sphere>(glm::vec3(-3, -0.75, -5), 0.7f, glm::vec3(0, 1, 0)));
+    scene.AddObject(std::make_unique<Sphere>(glm::vec3(0, 0, -5), 0.6f, glm::vec3(0, 0, 1)));
+    scene.AddObject(std::make_unique<Plane>(glm::vec3(0, -1, 0), glm::vec3(0, 1, 0), glm::vec3(0, 1, 1)));
 
     bool quit = false;
     SDL_Event event;
@@ -58,9 +52,7 @@ int main(int argc, char* argv[])
             break;
         }
 
-        framebuffer.Clear();
-
-        scene.Render(framebuffer, cam);
+        scene.Render(framebuffer, cam, 50);
 
         framebuffer.Update();
 
