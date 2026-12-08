@@ -7,9 +7,6 @@
 void Scene::Render(Framebuffer& framebuffer, Camera& camera, size_t numSamples)
 {
     if (numSamples < 1) { return; }
-    HitRecord record;
-    bool hit;
-    float closestT;
 
     for (int y = 0; y < framebuffer.GetHeight(); y++)
     {
