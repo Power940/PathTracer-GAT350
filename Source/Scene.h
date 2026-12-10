@@ -18,6 +18,6 @@ private:
 
 private:
 	std::vector<std::unique_ptr<Object>> m_objects;
-	glm::vec3 m_skyTop = glm::vec3(0.5f, 0.7f, 1.0f);
-	glm::vec3 m_skyBottom = glm::vec3(1.0f, 1.0f, 1.0f);
+	glm::vec3 m_skyTop = glm::vec3(0.5f, 0.0f, 0.9f);
+	glm::vec3 m_skyBottom = glm::vec3(0.1f, 0.0f, 0.7f);
 };
