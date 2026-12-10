@@ -3,8 +3,10 @@
 #include "Camera.h"
 #include "Framebuffer.h"
 #include "Random.h"
+#include "Material.h"
+#include <iostream>
 
-void Scene::Render(Framebuffer& framebuffer, Camera& camera, size_t numSamples)
+void Scene::Render(Framebuffer& framebuffer, Camera& camera, size_t numSamples, size_t depth)
 {
     if (numSamples < 1) { return; }
 
@@ -22,13 +24,15 @@ void Scene::Render(Framebuffer& framebuffer, Camera& camera, size_t numSamples)
                 float v = 1.0f - ((y + offset.y) / framebuffer.GetHeight());
                 Ray ray = camera.GetRay(glm::vec2(u, v));
 
-                color += Trace(ray);
+                color += Trace(ray, depth);
             }
 
             glm::vec3 pixelColor = glm::vec3(color.r / numSamples, color.g / numSamples, color.b / numSamples);
 
             framebuffer.SetPixel(x, y, pixelColor);
         }
+
+		std::cout << (static_cast<float>(y) / framebuffer.GetHeight()) * 100.0f << "%" << std::endl;
     }
 }
 
@@ -37,21 +41,33 @@ void Scene::AddObject(std::unique_ptr<Object> object)
     m_objects.push_back(std::move(object));
 }
 
-glm::vec3 Scene::Trace(const Ray& ray)
+glm::vec3 Scene::Trace(const Ray& ray, int depth)
 {
-    HitRecord record;
-    bool hit = false;
-    float closest = std::numeric_limits<float>::infinity();
-    for (auto& object : m_objects)
-    {
-        if (object->Hit(ray, 0.01f, closest, record))
-        {
-            closest = record.t;
-            hit = true;
-        }
-    }
+	if (depth == 0) return glm::vec3(0.0f);
 
-    return (hit) ? record.color : GetSkyColor(ray);
+	HitRecord record;
+	bool hit = false;
+	float closest = std::numeric_limits<float>::infinity();
+	for (auto& object : m_objects)
+	{
+		if (object->Hit(ray, 0.01f, closest, record))
+		{
+			closest = record.t;
+			hit = true;
+		}
+	}
+
+	if (hit)
+	{
+		glm::vec3 attenuation;
+		Ray scatter;
+		if (record.material->Scatter(ray, record, attenuation, scatter))
+			return attenuation * Trace(scatter, depth - 1);
+
+		return glm::vec3(0.0f);
+	}
+
+	return GetSkyColor(ray);
 }
 
 glm::vec3 Scene::GetSkyColor(const Ray& ray) const
