@@ -41,33 +41,34 @@ void Scene::AddObject(std::unique_ptr<Object> object)
     m_objects.push_back(std::move(object));
 }
 
-glm::vec3 Scene::Trace(const Ray& ray, int depth)
+glm::vec3 Scene::Trace(const Ray& ray, size_t depth)
 {
-	if (depth == 0) return glm::vec3(0.0f);
+    if (depth == 0) return { 0.0f, 0.0f, 0.0f };
 
-	HitRecord record;
-	bool hit = false;
-	float closest = std::numeric_limits<float>::infinity();
-	for (auto& object : m_objects)
-	{
-		if (object->Hit(ray, 0.01f, closest, record))
-		{
-			closest = record.t;
-			hit = true;
-		}
-	}
+    HitRecord record;
+    bool hit = false;
+    float closest = std::numeric_limits<float>::infinity();
 
-	if (hit)
-	{
-		glm::vec3 attenuation;
-		Ray scatter;
-		if (record.material->Scatter(ray, record, attenuation, scatter))
-			return attenuation * Trace(scatter, depth - 1);
+    for (auto& object : m_objects)
+    {
+        if (object->Hit(ray, 0.01f, closest, record))
+        {
+            closest = record.t;
+            hit = true;
+        }
+    }
 
-		return glm::vec3(0.0f);
-	}
+    if (hit)
+    {
+        glm::vec3 attenuation;
+        Ray scatter;
 
-	return GetSkyColor(ray);
+        if (record.material->Scatter(ray, record, attenuation, scatter)) { return attenuation * Trace(scatter, depth - 1); }
+
+        return record.material->GetEmission();
+    }
+
+    return GetSkyColor(ray);
 }
 
 glm::vec3 Scene::GetSkyColor(const Ray& ray) const
